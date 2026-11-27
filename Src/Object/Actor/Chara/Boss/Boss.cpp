@@ -997,6 +997,7 @@ NET_BOSS_ACTION Boss::GetNetworkAction(void) const
 	NET_BOSS_ACTION action;
 	action.pos = transform_.pos;
 	action.rot = transformBody_.quaRot;
+	action.feetRot = transform_.quaRot;
 	action.bossHp = static_cast<int>(hp_);
 	action.animId = static_cast<int>(state_);
 	action.targetPlayerId = mainIdx_;
@@ -1027,7 +1028,8 @@ void Boss::SetNetworkAction(const NET_BOSS_ACTION& _action)
 	int difference = PREV_HP - static_cast<int>(hp_);
 
 	transform_.pos = _action.pos;
-
+	transform_.quaRot = _action.feetRot;
+	transformFeetCar_.quaRot = _action.feetRot;
 	transformBody_.quaRot = _action.rot;
 
 	if (difference > EFFECT_PLAY_DAMAGE)
@@ -1142,6 +1144,7 @@ void Boss::SetNetworkAction(const NET_BOSS_ACTION& _action)
 	if (_action.targetPlayerId >= 0 && _action.targetPlayerId < playerSize_)
 	{
 		mainIdx_ = _action.targetPlayerId;
+		mainPos_ = playerPos_[mainIdx_];
 	}
 
 	transform_.Update();
@@ -1149,6 +1152,10 @@ void Boss::SetNetworkAction(const NET_BOSS_ACTION& _action)
 	if (state_ == STATE::ROADATTACK)
 	{
 		transformBody_.pos = MV1GetFramePosition(transform_.modelId, JOINT_CAR_BODY);
+		for (auto& wheel : transformWheels_)
+		{
+			wheel.quaRot = transform_.quaRot;
+		}
 	}
 	else
 	{

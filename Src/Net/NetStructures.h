@@ -116,7 +116,8 @@ struct NET_BOSS_ACTION
 
 	// トランスフォーム関連
 	VECTOR pos = { 0.0f, 0.0f, 0.0f }; // 座標
-	Quaternion rot;                    // 回転
+	Quaternion rot;                    // 胴体の回転
+	Quaternion feetRot;                // 足・車体の回転
 
 	// ターゲット・状態関連
 	int targetPlayerId = -1;     // 狙っているプレイヤーのID

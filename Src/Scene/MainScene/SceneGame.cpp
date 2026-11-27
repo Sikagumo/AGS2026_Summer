@@ -37,6 +37,10 @@ namespace
 
 	// HPバー描画用の定数
 	constexpr float PLAYER_HP_BAR_SCALE = 0.275f;				 // プレイヤー用HPバーの表示スケール
+	constexpr double PLAYER_ICON_SCALE = 0.24;					 // プレイヤーアイコンの表示スケール
+	constexpr double PLAYER_LABEL_SCALE = 0.085;				 // プレイヤー識別文字の表示スケール
+	constexpr int PLAYER_LABEL_OFFSET_X = 140;					 // プレイヤー識別文字のXオフセット
+	constexpr int PLAYER_LABEL_OFFSET_Y = 11;					 // プレイヤー識別文字のYオフセット
 	constexpr Vector2 PLAYER_HP_BAR_MIDDLE_POS = { 200, 500 };	 // プレイヤー用HPバーの中央基準座標
 	constexpr int PLAYER_HP_BAR_OFFSET_Y = 100;					 // 複数プレイヤー表示時の縦方向の間隔
 
@@ -50,7 +54,7 @@ namespace
 	constexpr float HP_BAR_MIN_SCALE = 0.375f;     // HPバーの最小スケール制限
 	constexpr float HP_BAR_MAX_SCALE = 1.5f;       // HPバーの最大スケール制限
 
-	constexpr float CONNECTION_TIMEOUT_SEC = 5.0f; // ネットワーク接続のタイムアウト時間（秒）
+	constexpr float CONNECTION_TIMEOUT_SEC = 15.0f; // ネットワーク接続のタイムアウト時間（秒）
 	constexpr double RESULT_IMAGE_SCALE = 0.25;    // リザルト画面での画像表示スケール
 	constexpr double UI_GAME_IMAGE_SCALE = 0.5;    // ゲーム中UI画像の表示スケール
 	constexpr double RESULT_TITLE_SCALE = 2.0f;    // リザルトタイトルの表示スケール
@@ -70,6 +74,8 @@ SceneGame::SceneGame(std::vector<PlayerSelectType> _playerSelectType)
 	, uiGame_()
 	, playerHpImage_(INVALID_HANDLE)
 	, playerHpImageBack_(INVALID_HANDLE)
+	, playerIconImages_()
+	, playerTextImages_()
 	, slowCount_(0)
 	, imageResult_()
 	, isGameOver_(false)
@@ -109,6 +115,10 @@ void SceneGame::Load(void)
 	// HPバーやUI画像のロード
 	playerHpImageBack_ = ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMGS_HP_PLAYER, 0);
 	playerHpImage_ = ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMGS_HP_PLAYER, 1);
+	playerIconImages_.fill(INVALID_HANDLE);
+	ResourceManager::GetInstance().LoadHandleIds(ResourceManager::SRC::IMGS_PLAYER_ICON, playerIconImages_.data());
+	playerTextImages_.fill(INVALID_HANDLE);
+	ResourceManager::GetInstance().LoadHandleIds(ResourceManager::SRC::IMGS_PLAYER_TEXT, playerTextImages_.data());
 
 	targetHpBerImage_ = ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMGS_HP_TARGET, 0);
 	targetHpImage_ = ResourceManager::GetInstance().LoadHandleIdsOnce(ResourceManager::SRC::IMGS_HP_TARGET, 1);
@@ -254,14 +264,17 @@ void SceneGame::DamageProcess(void)
 	for (auto& player : players_)
 	{
 		keyPosList.emplace_back(player->GetNetKey(), player->GetBodyPos());
-		boss_->SetPlayerPos(player->GetBodyPos(), playerCount);
-		playerCount++;
 	}
 
 	std::sort(keyPosList.begin(), keyPosList.end(), [](const auto& _a, const auto& _b)
 		{
 			return _a.first < _b.first;
 		});
+
+	for (int i = 0; i < static_cast<int>(keyPosList.size()); ++i)
+	{
+		boss_->SetPlayerPos(keyPosList[i].second, i);
+	}
 
 	if (NetManager::GetInstance().GetMode() != NET_MODE::CLIENT)
 	{
@@ -403,6 +416,44 @@ void SceneGame::DrawHpBerPlayer(void)
 				playerHpImage_,
 				true
 			);
+		}
+
+		// キャラクタースキンのアイコンをHPバー左側の丸枠内に描画
+		const size_t skinIndex = static_cast<size_t>(players_.at(i)->GetSkinType());
+		if (skinIndex < playerIconImages_.size() && playerIconImages_.at(skinIndex) != INVALID_HANDLE)
+		{
+			const int iconCenterX = posUpperLeft.x + (backSize.y / 2);
+			DrawRotaGraph(
+				iconCenterX, berPos.y,
+				PLAYER_ICON_SCALE, 0.0,
+				playerIconImages_.at(skinIndex), true
+			);
+		}
+
+		// マルチプレイ時は各プレイヤーの識別ラベルをHPバー上に描画
+		if (NetManager::GetInstance().GetMode() != NET_MODE::NONE)
+		{
+			int playerLabelIdx = 0;
+			const int targetKey = players_.at(i)->GetNetKey();
+			for (int j = 0; j < playerNum; ++j)
+			{
+				if (players_.at(j)->GetNetKey() < targetKey)
+				{
+					playerLabelIdx++;
+				}
+			}
+
+			if (playerLabelIdx < static_cast<int>(playerTextImages_.size()) &&
+				playerTextImages_.at(playerLabelIdx) != INVALID_HANDLE)
+			{
+				const int labelX = posUpperLeft.x + backSize.y + PLAYER_LABEL_OFFSET_X;
+				const int labelY = berPos.y - PLAYER_LABEL_OFFSET_Y;
+				DrawRotaGraph(
+					labelX, labelY,
+					PLAYER_LABEL_SCALE, 0.0,
+					playerTextImages_.at(playerLabelIdx), true
+				);
+			}
 		}
 
 		berPos.y += (backSize.y + PLAYER_HP_BAR_OFFSET_Y);

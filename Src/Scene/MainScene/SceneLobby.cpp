@@ -150,11 +150,10 @@ void SceneLobby::Load(void)
 
 	constexpr int CONECT_TEX_CONNECTING_IDX = 0;
 	constexpr int CONECT_TEX_TITLE_IDX = 1;
-	constexpr int MULTI_TEX_ALL_READY_IDX = 4;
 
 	multiTitleHandle_ = resourceManager.LoadHandleIdsOnce(ResourceManager::SRC::IMGS_CONECT_TEX, CONECT_TEX_TITLE_IDX);
 	connectTexHandle_ = resourceManager.LoadHandleIdsOnce(ResourceManager::SRC::IMGS_CONECT_TEX, CONECT_TEX_CONNECTING_IDX);
-	allReadyImageHandle_ = resourceManager.LoadHandleIdsOnce(ResourceManager::SRC::IMGS_MULTI_TEX, MULTI_TEX_ALL_READY_IDX);
+	allReadyImageHandle_ = resourceManager.LoadHandleId(ResourceManager::SRC::IMG_TEXT_PRESS_START);
 
 	resourceManager.LoadHandleIds(ResourceManager::SRC::IMGS_LOBBY_UI_TEX, uiTexHandles_.data());
 	resourceManager.LoadHandleIds(ResourceManager::SRC::IMGS_TIMER, passcodeTextHandles_.data());
@@ -334,7 +333,7 @@ void SceneLobby::InitUIMulti(void)
 {
 	constexpr float PASSCODE_BOX_HEIGHT = 60.0f;
 	constexpr float MODE_BTN_COLLIDER_SCALE = 0.2f;
-	constexpr float LEAVE_BTN_COLLIDER_SCALE = 0.4f;
+	constexpr float LEAVE_BTN_COLLIDER_SCALE = 0.15f;
 
 	const int ipBoxX = (Application::SCREEN_SIZE_X - IP_BOX_WIDTH) / 2;
 
@@ -495,20 +494,7 @@ void SceneLobby::Draw(void)
 			Application::SCREEN_SIZE_Y - START_BUTTON_OFFSET_Y
 		};
 
-		constexpr double WEAPON_IMAGE_SCALE = 0.5;
-		constexpr int WEAPON_IMAGE_OFFSET_Y = 250;
-		const Vector2 weaponImagePos =
-		{
-			Application::SCREEN_HALF_X,
-			Application::SCREEN_SIZE_Y - WEAPON_IMAGE_OFFSET_Y
-		};
-
-		// 選択中の武器画像を描画
-		const int weaponHandle = GetWeaponUIHandle(static_cast<PlayerBase::JOB_TYPE>(selectedJobIndex_), true);
-		if (weaponHandle != INVALID_HANDLE)
-		{
-			DrawRotaGraph(weaponImagePos.x, weaponImagePos.y, WEAPON_IMAGE_SCALE, 0.0, weaponHandle, true);
-		}
+		DrawSelectedWeapon();
 
 		// ボタン背景描画
 		DrawRotaGraph3(
@@ -546,6 +532,23 @@ void SceneLobby::DrawCenterModel(void)
 	if (previewModelHandle_ != INVALID_HANDLE)
 	{
 		MV1DrawModel(previewModelHandle_);
+	}
+}
+
+void SceneLobby::DrawSelectedWeapon(void)
+{
+	constexpr double WEAPON_IMAGE_SCALE = 0.5;
+	constexpr int WEAPON_IMAGE_OFFSET_Y = 250;
+	const Vector2 weaponImagePos =
+	{
+		Application::SCREEN_HALF_X,
+		Application::SCREEN_SIZE_Y - WEAPON_IMAGE_OFFSET_Y
+	};
+
+	const int weaponHandle = GetWeaponUIHandle(static_cast<PlayerBase::JOB_TYPE>(selectedJobIndex_), true);
+	if (weaponHandle != INVALID_HANDLE)
+	{
+		DrawRotaGraph(weaponImagePos.x, weaponImagePos.y, WEAPON_IMAGE_SCALE, 0.0, weaponHandle, true);
 	}
 }
 
@@ -1057,7 +1060,7 @@ void SceneLobby::UpdateSelectMode(void)
 	}
 
 	// マウスホバーによる選択
-	if (!isInputted && cursorCollider_ != nullptr)
+	if (!isInputted && isMouseMode_ && cursorCollider_ != nullptr)
 	{
 		for (size_t index = 0; index < multiUiCollisions_.size(); ++index)
 		{
@@ -1167,7 +1170,7 @@ void SceneLobby::UpdateInRoom(void)
 		bool isHoverYes = false;
 		bool isHoverNo = false;
 
-		if (cursorCollider_ != nullptr)
+		if (isMouseMode_ && cursorCollider_ != nullptr)
 		{
 			if (leaveYesCollider_ != nullptr)
 			{
@@ -1266,7 +1269,7 @@ void SceneLobby::UpdateInRoom(void)
 		}
 	}
 
-	if (isAllReady && NetManager::GetInstance().IsHost() && !users.empty())
+	if (isAllReady && NetManager::GetInstance().IsHost())
 	{
 		if (keyConfInputManager.IsTriggerDown("OK"))
 		{
@@ -1295,6 +1298,7 @@ void SceneLobby::DrawMulti(void)
 	{
 	case LOBBY_STATE::SELECT_EQUIPMENT:
 		DrawCenterModel();
+		DrawSelectedWeapon();
 
 		DrawRotaGraph3(
 			Application::SCREEN_HALF_X + START_BUTTON_OFFSET_X,
@@ -1558,9 +1562,17 @@ void SceneLobby::DrawInRoom(void)
 		}
 	}
 
-	if (isAllReady && !netUsers.empty())
+	if (isAllReady && allReadyImageHandle_ != INVALID_HANDLE)
 	{
-		DrawRotaGraph(Application::SCREEN_SIZE_X, Application::SCREEN_SIZE_Y, 1.0, 0.0, allReadyImageHandle_, true);
+		constexpr double ALL_READY_SCALE = 1.0f;
+		DrawRotaGraph(
+			Application::SCREEN_HALF_X,
+			Application::SCREEN_HALF_Y,
+			ALL_READY_SCALE,
+			0.0,
+			allReadyImageHandle_,
+			true
+		);
 	}
 
 	if (isLeaveWindow_)

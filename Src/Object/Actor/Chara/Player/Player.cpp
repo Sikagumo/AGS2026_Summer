@@ -167,6 +167,11 @@ void Player::InitTransform(void)
 
 void Player::InitCollider(void)
 {
+	if (!isHostControl_)
+	{
+		return;
+	}
+
 	// 地面当たり判定
 	ColliderLine* colLine = new ColliderLine(ColliderBase::TAG::PLAYER, &transform_
 								, COL_LINE_START_LOCAL_POS, COL_LINE_END_LOCAL_POS);
@@ -185,6 +190,9 @@ void Player::InitCollider(void)
 
 void Player::InitPost(void)
 {
+
+	isPhysicsEnabled_ = isHostControl_;
+
 	isJump_ = false;
 
 	// 行動クラス生成
@@ -813,6 +821,7 @@ void Player::ProcShotSpecial(void)
 
 void Player::DelayRotate(void)
 {
+
 	Quaternion goalRot = Quaternion::GetIdentity();
 
 	// ロックオン有効時、カメラ方向に回転

@@ -140,6 +140,8 @@ private:
 	int gameTexts_;         // ゲームテキスト用画像
 	int playerHpImage_;     // プレイヤーHP画像
 	int playerHpImageBack_; // プレイヤーHPバー背景画像
+	std::array<int, static_cast<size_t>(PlayerBase::SKIN_TYPE::MAX)> playerIconImages_; // プレイヤーアイコン画像配列
+	std::array<int, MAX_PLAYERS> playerTextImages_;                                       // プレイヤー識別文字画像配列
 
 	// UIゲーム用列挙型
 	enum class UI_GAME

@@ -95,6 +95,9 @@ void ResourceManager::Initialize(void)
 	// 部屋の退出文字
 	_SetResource(LOAD_TYPE::IMAGE, SRC::IMG_TEXT_LEAVE_ROOM, PATH_IMAGE + "heyaderu.png");
 
+	// 全員準備完了時の出撃案内文字
+	_SetResource(LOAD_TYPE::IMAGE, SRC::IMG_TEXT_PRESS_START, PATH_IMAGE + "TextsPressStart.png");
+
 	// 操作説明
 	_SetResource(LOAD_TYPE::IMAGE, SRC::IMG_OPERATION, PATH_IMAGE + "Operation.png");
 
@@ -144,6 +147,20 @@ void ResourceManager::Initialize(void)
 	imagesNumX = 1;
 	imagesNumY = 2;
 	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_HP_PLAYER, PATH_IMAGE + "PlayerHpBer.png"
+				, imagesAllNum, imagesNumX, imagesNumY);
+
+	// プレイヤーアイコン画像
+	imagesAllNum = 4;
+	imagesNumX = 4;
+	imagesNumY = 1;
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_PLAYER_ICON, PATH_IMAGE + "PlayerIcon.png"
+				, imagesAllNum, imagesNumX, imagesNumY);
+
+	// プレイヤー識別文字画像
+	imagesAllNum = 4;
+	imagesNumX = 4;
+	imagesNumY = 1;
+	_SetResource(LOAD_TYPE::IMAGES, SRC::IMGS_PLAYER_TEXT, PATH_IMAGE + "TextsPlayer.png"
 				, imagesAllNum, imagesNumX, imagesNumY);
 
 

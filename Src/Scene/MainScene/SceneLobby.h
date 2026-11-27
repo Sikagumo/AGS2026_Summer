@@ -236,6 +236,9 @@ private:
 	/// @brief 中央モデル・画像描画処理
 	void DrawCenterModel(void);
 
+	/// @brief 選択中の武器画像描画処理
+	void DrawSelectedWeapon(void);
+
 	/// @brief 選択UI描画処理
 	void DrawSelectionPanels(void);
 

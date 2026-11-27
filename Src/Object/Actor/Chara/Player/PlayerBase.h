@@ -109,6 +109,9 @@ public:
 	/// @brief 武器コントローラを取得
 	const std::unique_ptr<PlayerWeaponController>& GetWeaponController(void)const { return weaponController_; }
 
+	/// @brief スキンタイプを取得
+	SKIN_TYPE GetSkinType(void) const { return skinType_; }
+
 
 protected:
 

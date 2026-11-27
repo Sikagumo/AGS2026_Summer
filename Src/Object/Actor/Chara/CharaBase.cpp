@@ -28,6 +28,7 @@ CharaBase::CharaBase(void)
 	, moveDir_(UtilityMath::VECTOR_ZERO)
 	, movePow_(UtilityMath::VECTOR_ZERO)
 	, animation_(nullptr)
+	, isPhysicsEnabled_(true)
 {
 	shadowHandle_ = ResourceManager::GetInstance().LoadHandleId(ResourceManager::SRC::IMG_SHADOW);
 
@@ -64,14 +65,17 @@ void CharaBase::Update(void)
 	// 各キャラクターごとの更新処理
 	UpdateProcess();
 
-	// 移動方向に応じた遅延回転
-	DelayRotate();
+	if (isPhysicsEnabled_)
+	{
+		// 移動方向に応じた遅延回転
+		DelayRotate();
 
-	// 重力処理
-	CalcGravityPow();
-
-	// 衝突判定
-	Collision();
+		// 重力処理
+		CalcGravityPow();
+		
+		// 衝突判定
+		Collision();
+	}
 
 	transform_.Update();
 

@@ -66,6 +66,9 @@ protected:
 
 	int shadowHandle_;
 
+	// •¨—‚ğ—LŒø‚É‚·‚é‚©
+	bool isPhysicsEnabled_;
+
 	// ’¸“_”z—ñ
 	std::array<VERTEX3D, 4> imageShadowVertex_;
 
